@@ -1,0 +1,47 @@
+---
+const navItems = [
+  { label: "INICIO", href: "#inicio", code: "01" },
+  { label: "PROYECTOS", href: "#proyectos", code: "02" },
+  { label: "CAPACIDADES", href: "#capacidades", code: "03" },
+  { label: "CONTACTO", href: "#contacto", code: "04" },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-emerald-500/20 bg-[#050a08]/80 backdrop-blur-md">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <!-- Enlaces HUD -->
+    <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-2 sm:gap-3">
+      {
+        navItems.map((item, idx) => (
+          <a
+            href={item.href}
+            class:list={[
+              "hud-clip-sm group flex items-center gap-2 border px-3 py-1.5 text-xs font-semibold tracking-wider transition-all sm:px-4 sm:text-sm",
+              idx === 0
+                ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-200 shadow-[0_0_14px_rgba(0,240,255,0.2)]"
+                : "border-emerald-500/25 bg-emerald-950/40 text-emerald-100/80 hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-cyan-200",
+            ]}
+          >
+            <span class="font-mono-tech text-[10px] text-emerald-400/80 group-hover:text-cyan-300">
+              {item.code}
+            </span>
+            <span>{item.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Insignia Marca Derecha -->
+    <a
+      href="#inicio"
+      class="hud-clip-sm relative hidden border border-emerald-400/40 bg-emerald-950/60 px-4 py-1.5 text-right transition hover:border-cyan-400/60 sm:block"
+    >
+      <span class="font-display block text-sm font-bold tracking-[0.2em] text-emerald-100">
+        ANDRÉS
+      </span>
+      <span class="font-mono-tech block text-[10px] tracking-[0.25em] text-emerald-400">
+        3D &amp; DEV
+      </span>
+    </a>
+  </div>
+</header>

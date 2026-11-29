@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+:root {
+  --bg-void: #050a08;
+  --bg-panel: rgba(8, 18, 15, 0.82);
+  --cyber-cyan: #00f0ff;
+  --cyber-amber: #ff9d2e;
+  --moss-bright: #4ade80;
+  --moss-deep: #14532d;
+  --hud-border: rgba(56, 189, 148, 0.32);
+}
+
+html {
+  background-color: var(--bg-void);
+  color: #e2f1ec;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at 75% 20%, rgba(0, 240, 255, 0.08), transparent 40%),
+    radial-gradient(circle at 20% 70%, rgba(74, 222, 128, 0.08), transparent 45%),
+    var(--bg-void);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: "Orbitron", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Bordes biselados estilo HUD */
+.hud-clip {
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+}
+
+.hud-clip-sm {
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+}
+
+.hud-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--hud-border);
+  box-shadow:
+    0 0 24px rgba(0, 0, 0, 0.65),
+    inset 0 0 18px rgba(0, 240, 255, 0.04);
+}
+
+/* Efecto Scanlines sutil */
+.scanlines::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+/* Efecto Glitch en el título */
+.glitch-title {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-title:hover::before,
+.glitch-title:hover::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glitch-title:hover::before {
+  color: var(--cyber-cyan);
+  transform: translate(-2px, 1px);
+  opacity: 0.7;
+  animation: glitch-shift 0.25s infinite alternate;
+}
+
+.glitch-title:hover::after {
+  color: var(--cyber-amber);
+  transform: translate(2px, -1px);
+  opacity: 0.7;
+  animation: glitch-shift 0.2s infinite alternate-reverse;
+}
+
+@keyframes glitch-shift {
+  0% { clip-path: inset(10% 0 70% 0); }
+  50% { clip-path: inset(40% 0 30% 0); }
+  100% { clip-path: inset(75% 0 5% 0); }
+}
+
+/* Balanceo orgánico de las enredaderas */
+@keyframes vine-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.4deg); }
+}
+
+.animate-vine {
+  transform-origin: top center;
+  animation: vine-sway 7s ease-in-out infinite;
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #040806;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #166534, #0891b2);
+  border-radius: 4px;
+}
