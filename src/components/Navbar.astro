@@ -1,47 +1,214 @@
 ---
+import { asset } from "../lib/asset";
+
 const navItems = [
-  { label: "INICIO", href: "#inicio", code: "01" },
-  { label: "PROYECTOS", href: "#proyectos", code: "02" },
-  { label: "CAPACIDADES", href: "#capacidades", code: "03" },
-  { label: "CONTACTO", href: "#contacto", code: "04" },
+  { label: "Inicio", href: "#inicio", icon: "home" },
+  { label: "Proyectos", href: "#proyectos", icon: "chip" },
+  { label: "Sobre mí", href: "#sobre-mi", icon: "user" },
+  { label: "Servicios", href: "#servicios", icon: "tools" },
+  { label: "Contacto", href: "#contacto", icon: "mail" },
 ];
+
+const icons: Record<string, string> = {
+  home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
+  user: "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm-8 9c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z",
+  chip: "M7 7h10v10H7zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
+  tools: "M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 6.3-6.3a4 4 0 0 1-1.6-5.4ZM3 21l6-6M5 3l4 4-2 2-4-4z",
+  mail: "M3 5h18v14H3zM3 6l9 7 9-7",
+};
 ---
 
-<header class="sticky top-0 z-40 border-b border-emerald-500/20 bg-[#050a08]/80 backdrop-blur-md">
-  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-    <!-- Enlaces HUD -->
-    <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-2 sm:gap-3">
-      {
-        navItems.map((item, idx) => (
-          <a
-            href={item.href}
-            class:list={[
-              "hud-clip-sm group flex items-center gap-2 border px-3 py-1.5 text-xs font-semibold tracking-wider transition-all sm:px-4 sm:text-sm",
-              idx === 0
-                ? "border-cyan-400/60 bg-cyan-500/15 text-cyan-200 shadow-[0_0_14px_rgba(0,240,255,0.2)]"
-                : "border-emerald-500/25 bg-emerald-950/40 text-emerald-100/80 hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-cyan-200",
-            ]}
-          >
-            <span class="font-mono-tech text-[10px] text-emerald-400/80 group-hover:text-cyan-300">
-              {item.code}
-            </span>
-            <span>{item.label}</span>
-          </a>
-        ))
-      }
-    </nav>
-
-    <!-- Insignia Marca Derecha -->
-    <a
-      href="#inicio"
-      class="hud-clip-sm relative hidden border border-emerald-400/40 bg-emerald-950/60 px-4 py-1.5 text-right transition hover:border-cyan-400/60 sm:block"
-    >
-      <span class="font-display block text-sm font-bold tracking-[0.2em] text-emerald-100">
-        ANDRÉS
-      </span>
-      <span class="font-mono-tech block text-[10px] tracking-[0.25em] text-emerald-400">
-        3D &amp; DEV
+<header class="sticky top-0 z-50 px-3 pt-3 sm:px-6">
+  <div class="relative mx-auto flex max-w-7xl items-center justify-between gap-4">
+    <!-- Marca (móvil) -->
+    <a href="#inicio" class="plate plate-sm plate-jade p-px shadow-[0_0_20px_rgb(79_224_192/0.22)] lg:hidden" aria-label="Inicio">
+      <span class="badge-inner plate plate-sm block bg-none px-3.5 py-1.5">
+        <span class="font-display block text-xs font-extrabold tracking-[0.12em] text-jade-soft">ANDRÉS</span>
+        <span class="block font-mono text-[9px] tracking-[0.28em] text-jade">3D &amp; DEV</span>
       </span>
     </a>
+
+    <!-- Chasis central de navegación -->
+    <div class="relative hidden lg:mx-auto lg:block">
+      <!-- Musgo orgánico abrazando el borde exterior del chasis (detrás del texto) -->
+      <img
+        src={asset("img/moss-patch.webp")}
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-3.5 -left-6 z-0 w-24 select-none opacity-95 drop-shadow-[0_4px_8px_rgb(0_0_0/0.75)]"
+      />
+      <img
+        src={asset("img/moss-patch.webp")}
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-5 -bottom-3 z-0 w-22 rotate-180 select-none opacity-90 drop-shadow-[0_4px_8px_rgb(0_0_0/0.75)]"
+      />
+
+      <nav
+        aria-label="Navegación principal"
+        class="plate rivets relative z-10 px-5 py-2 shadow-[0_14px_38px_rgb(0_0_0/0.72)]"
+      >
+        <ul class="flex items-center gap-2">
+          {
+            navItems.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  data-nav-link={item.href.slice(1)}
+                  class="nav-link plate plate-sm group flex items-center gap-2 px-4 py-2 text-[13px] font-semibold tracking-[0.12em] text-bone/80 uppercase transition hover:text-jade-soft"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4 shrink-0 fill-none stroke-current stroke-[1.9] text-lichen/85 transition group-hover:text-jade"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d={icons[item.icon]} />
+                  </svg>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Menú desplegable móvil -->
+    <nav
+      id="mobile-nav"
+      aria-label="Navegación móvil"
+      class="plate rivets absolute top-full right-0 left-0 mt-2 hidden p-2.5 shadow-[0_18px_44px_rgb(0_0_0/0.82)] data-[open=true]:block lg:hidden"
+    >
+      <ul class="flex flex-col gap-1.5">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                data-nav-link={item.href.slice(1)}
+                class="nav-link plate plate-sm flex items-center gap-3 px-4 py-2.5 text-sm font-semibold tracking-[0.12em] text-bone/85 uppercase"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4 shrink-0 fill-none stroke-current stroke-[1.9] text-lichen/85"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d={icons[item.icon]} />
+                </svg>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <!-- Insignia de marca (escritorio) -->
+    <div class="relative hidden shrink-0 lg:block">
+      <img
+        src={asset("img/moss-patch.webp")}
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-3.5 -left-3 z-0 w-20 select-none opacity-95 drop-shadow-[0_4px_8px_rgb(0_0_0/0.75)]"
+      />
+      <img
+        src={asset("img/moss-patch.webp")}
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-2.5 -bottom-3 z-0 w-18 rotate-180 select-none opacity-90 drop-shadow-[0_4px_8px_rgb(0_0_0/0.75)]"
+      />
+      <a
+        href="#inicio"
+        class="plate plate-jade animate-flicker relative z-10 block p-px shadow-[0_0_28px_rgb(79_224_192/0.3)] transition hover:shadow-[0_0_38px_rgb(79_224_192/0.48)]"
+        aria-label="Andrés — 3D & Dev"
+      >
+        <span class="badge-inner plate plate-sm block bg-none px-5 py-1.5 text-center">
+          <span class="font-display glow-jade block text-base leading-tight font-extrabold tracking-[0.09em] text-bone">ANDRÉS</span>
+          <span class="block font-sans text-[11px] font-bold tracking-[0.28em] text-jade-soft">3D &amp; DEV</span>
+        </span>
+      </a>
+    </div>
+
+    <!-- Botón menú móvil -->
+    <button
+      id="nav-toggle"
+      type="button"
+      aria-controls="mobile-nav"
+      aria-expanded="false"
+      aria-label="Abrir menú"
+      class="plate plate-sm grid h-10 w-10 shrink-0 place-items-center text-jade lg:hidden"
+    >
+      <svg viewBox="0 0 24 24" class="h-5 w-5 fill-none stroke-current stroke-2" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h10" stroke-linecap="round"></path>
+      </svg>
+    </button>
   </div>
 </header>
+
+<style>
+  .nav-link.is-active {
+    color: var(--color-jade-soft);
+    background: linear-gradient(160deg, var(--color-jade), rgb(24 110 94 / 0.8));
+    box-shadow:
+      0 0 20px rgb(79 224 192 / 0.4),
+      inset 0 0 14px rgb(79 224 192 / 0.2);
+    text-shadow: 0 0 10px rgb(79 224 192 / 0.65);
+  }
+  .nav-link.is-active::before {
+    background: linear-gradient(180deg, rgb(79 224 192 / 0.26), rgb(8 32 27 / 0.96));
+  }
+  .nav-link.is-active svg {
+    color: var(--color-jade-soft);
+  }
+  .badge-inner::before {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgb(86 125 45 / 0.25), transparent 70%),
+      linear-gradient(180deg, rgb(79 224 192 / 0.16), rgb(6 20 17 / 0.96));
+  }
+</style>
+
+<script>
+  const mobileNav = document.getElementById("mobile-nav")!;
+  const toggle = document.getElementById("nav-toggle")!;
+  toggle.addEventListener("click", () => {
+    const open = mobileNav.dataset.open !== "true";
+    mobileNav.dataset.open = String(open);
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  mobileNav.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      mobileNav.dataset.open = "false";
+      toggle.setAttribute("aria-expanded", "false");
+    }),
+  );
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
+  const setActive = (id: string) =>
+    links.forEach((l) => l.classList.toggle("is-active", l.dataset.navLink === id));
+  setActive("inicio");
+  const spy = new IntersectionObserver(
+    (entries) => {
+      if (window.scrollY < 100) {
+        setActive("inicio");
+        return;
+      }
+      for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+    },
+    { rootMargin: "-35% 0px -55% 0px" },
+  );
+  window.addEventListener("scroll", () => {
+    if (window.scrollY < 100) setActive("inicio");
+  }, { passive: true });
+  const seen = new Set<string>();
+  links.forEach((l) => {
+    const id = l.dataset.navLink!;
+    if (seen.has(id)) return;
+    seen.add(id);
+    const sec = document.getElementById(id);
+    if (sec) spy.observe(sec);
+  });
+</script>

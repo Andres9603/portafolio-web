@@ -1,159 +1,304 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Navbar from "../components/Navbar.astro";
+import SectionHeading from "../components/SectionHeading.astro";
 import SporeField from "../components/SporeField";
 import FoliageLayer from "../components/FoliageLayer";
 import CyberCoreHero from "../components/CyberCoreHero";
 import PortfolioSplit from "../components/PortfolioSplit";
+import { asset } from "../lib/asset";
 
-const capabilities = [
+const services = [
   {
     code: "MOD_01",
-    title: "VISUALIZACIÓN 3D & VR",
+    tone: "ember",
+    icon: "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10",
+    title: "Visualización 3D & VR",
     desc: "Planimetría 2D, modelado arquitectónico, renders fotorrealistas y recorridos virtuales interactivos.",
     tags: ["Blender", "SketchUp", "D5 Render", "V-Ray", "Oculus VR"],
   },
   {
     code: "MOD_02",
-    title: "INGENIERÍA & BAJO NIVEL",
-    desc: "Desarrollo de motores gráficos, herramientas CAD/BIM de alto rendimiento y arquitectura orientada a hardware.",
+    tone: "jade",
+    icon: "M7 7h10v10H7zM10 10h4v4h-4zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
+    title: "Ingeniería & bajo nivel",
+    desc: "Motores gráficos, herramientas CAD/BIM de alto rendimiento y arquitectura orientada a hardware.",
     tags: ["Rust", "wgpu / WGSL", "C++", "WASM"],
   },
   {
     code: "MOD_03",
-    title: "WEB INTERACTIVA & BRANDING",
-    desc: "Sitios web dinámicos con alto impacto visual, identidades 2D/3D, edición y sistemas rápidos en producción.",
+    tone: "lichen",
+    icon: "M3 5h18v12H3zM8 21h8M12 17v4M7 9l3 2-3 2M12 13h4",
+    title: "Web interactiva & branding",
+    desc: "Sitios web dinámicos de alto impacto visual, identidades 2D/3D, edición y sistemas rápidos en producción.",
     tags: ["Astro", "React", "Next.js", "Tailwind", "Affinity"],
   },
 ];
+
+const toneText: Record<string, string> = { jade: "text-jade", ember: "text-ember", lichen: "text-lichen" };
+const toneBorder: Record<string, string> = {
+  jade: "group-hover:shadow-[0_0_40px_rgb(79_224_192/0.18)]",
+  ember: "group-hover:shadow-[0_0_40px_rgb(242_169_59/0.18)]",
+  lichen: "group-hover:shadow-[0_0_40px_rgb(185_224_90/0.15)]",
+};
+
+const tools = ["Rust", "wgpu", "WGSL", "Blender", "D5 Render", "V-Ray", "SketchUp", "WebXR", "Three.js", "Astro", "React", "C++"];
+
+const profile = [
+  ["BASE", "Medellín, Colombia"],
+  ["ENFOQUE", "Archviz · VR · Gráficos en tiempo real"],
+  ["LENGUAJES", "Rust · C++ · TypeScript · WGSL"],
+  ["HERRAMIENTAS", "Blender · SketchUp · D5 · V-Ray"],
+];
+
+const codeRain = `fn main() {
+  let gpu = wgpu::Instance::new();
+  let mesh = load_gltf("ruin.glb");
+  renderer.draw(&mesh);
+}
+// shader: pbr.wgsl
+@fragment
+fn fs(in: VOut) -> vec4f {
+  let n = normalize(in.n);
+  return light(n, in.uv);
+}`;
 ---
 
 <Layout>
-  <!-- Fondo animado de esporas + enredaderas laterales con parallax -->
-  <SporeField client:load />
-  <FoliageLayer client:load />
+  <SporeField client:idle />
+  <FoliageLayer client:idle />
 
   <Navbar />
 
   <main class="relative z-10 overflow-x-clip">
-    <!-- ================= HERO ================= -->
+    <!-- ======================= HERO ======================= -->
     <section
       id="inicio"
-      class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:pt-16"
+      class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 pt-7 pb-6 sm:px-6 lg:grid-cols-12 lg:gap-6 lg:px-8 lg:pt-8 lg:pb-6"
     >
-      <!-- Columna Texto -->
-      <div class="lg:col-span-7">
-        <div class="font-mono-tech mb-4 inline-flex items-center gap-2 rounded border border-emerald-400/35 bg-emerald-950/50 px-3 py-1 text-xs text-emerald-300">
-          <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
-          <span>SYSTEM ONLINE // MEDELLÍN, CO</span>
+      <!-- Código decorativo al margen -->
+      <pre
+        aria-hidden="true"
+        class="pointer-events-none absolute top-28 -left-4 hidden font-mono text-[10px] leading-4 text-jade/18 select-none 2xl:block">{codeRain}</pre>
+
+      <div class="relative z-10 min-w-0 lg:col-span-7">
+        <div class="mb-4 inline-flex items-center gap-2.5 rounded-[3px] border border-steel-700 bg-void/65 px-3 py-1 font-mono text-[10.5px] tracking-[0.2em] text-fog backdrop-blur-sm">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lichen opacity-60"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-lichen"></span>
+          </span>
+          SYSTEM ONLINE // MEDELLÍN, CO
         </div>
 
-        <h1
-          data-text="ANDRÉS"
-          class="glitch-title font-display block text-5xl font-black tracking-[0.14em] text-transparent bg-gradient-to-r from-emerald-100 via-cyan-200 to-emerald-400 bg-clip-text sm:text-7xl"
-        >
+        <h1 class="font-display moss-title text-[clamp(2.65rem,8.4vw,6.4rem)] leading-[0.96] font-black tracking-[0.06em]">
           ANDRÉS
         </h1>
 
-        <p class="font-display mt-3 text-lg font-bold tracking-[0.16em] text-emerald-200 sm:text-2xl">
-          3D VISUALIZATION &amp; DEVELOPMENT
+        <p
+          class="font-display mt-2.5 bg-gradient-to-b from-[#f1f7f4] via-[#d2e0da] to-[#8ea49b] bg-clip-text text-[clamp(1.15rem,2.6vw,2.25rem)] leading-[1.16] font-extrabold tracking-[0.08em] text-transparent drop-shadow-[0_4px_14px_rgb(0_0_0/0.75)]"
+        >
+          3D VISUALIZATION<br />&amp; DEVELOPMENT
         </p>
 
-        <div class="mt-6 border-l-2 border-cyan-400 bg-emerald-950/35 px-4 py-3 text-base text-emerald-100/90 sm:text-lg">
+        <p class="brackets mt-5 max-w-xl text-[15px] leading-relaxed font-medium text-bone/92 sm:text-[17px]">
           Fusionando arquitectura, código de bajo nivel y mundos interactivos.
-          Explorando la intersección entre el hardware, el 3D y el software.
-        </div>
+          Explorando la intersección del hardware, 3D y software.
+        </p>
 
-        <div class="mt-8 flex flex-wrap gap-4">
-          <a
-            href="#proyectos"
-            class="hud-clip-sm font-display border border-cyan-400/70 bg-cyan-500/20 px-6 py-3 text-xs font-bold tracking-[0.2em] text-cyan-100 shadow-[0_0_20px_rgba(0,240,255,0.2)] transition hover:bg-cyan-500/35"
-          >
-            EXPLORAR PROYECTOS
+        <div class="mt-6 flex flex-wrap gap-3.5">
+          <a href="#proyectos" class="plate plate-sm plate-jade group p-px shadow-[0_0_26px_rgb(79_224_192/0.25)] transition hover:shadow-[0_0_40px_rgb(79_224_192/0.45)]">
+            <span class="cta-inner plate plate-sm flex items-center gap-3 bg-none px-5 py-2.5 text-xs font-bold tracking-[0.2em] text-jade-soft sm:px-6 sm:py-3 sm:text-sm">
+              EXPLORAR PROYECTOS
+              <svg viewBox="0 0 16 16" class="h-4 w-4 fill-none stroke-current stroke-2 transition group-hover:translate-x-1" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
           </a>
           <a
             href="#contacto"
-            class="hud-clip-sm font-display border border-emerald-500/40 bg-emerald-950/50 px-6 py-3 text-xs font-bold tracking-[0.2em] text-emerald-200 transition hover:border-amber-400/60 hover:text-amber-200"
+            class="plate plate-sm px-5 py-2.5 text-xs font-bold tracking-[0.2em] text-bone/85 transition hover:text-ember-soft sm:px-6 sm:py-3 sm:text-sm"
           >
             INICIAR CONTACTO
           </a>
         </div>
       </div>
 
-      <!-- Columna Núcleo 3D Interactivo -->
-      <div class="lg:col-span-5">
+      <div class="relative min-w-0 lg:col-span-5 lg:-mb-6">
         <CyberCoreHero client:load />
       </div>
     </section>
 
-    <!-- ================= SECCIÓN DUAL DE PROYECTOS ================= -->
-    <PortfolioSplit client:visible />
+    <!-- ======================= PROYECTOS (JUSTO DEBAJO DEL HERO COMO EN EL REFERENTE) ======================= -->
+    <PortfolioSplit client:load />
 
-    <!-- ================= CAPACIDADES / STACK ================= -->
-    <section id="capacidades" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div class="mb-8 flex items-center gap-3 border-b border-emerald-500/25 pb-4">
-        <span class="h-6 w-1 bg-emerald-400 shadow-[0_0_10px_#4ade80]"></span>
-        <h2 class="font-display text-xl font-bold tracking-[0.15em] text-emerald-50 sm:text-2xl">
-          SISTEMAS &amp; CAPACIDADES
-        </h2>
+    <!-- ======================= SOBRE MÍ ======================= -->
+    <section id="sobre-mi" class="reveal relative mx-auto max-w-7xl px-4 py-18 sm:px-6 lg:px-8">
+      <SectionHeading index="02" title="SOBRE MÍ" meta="PERFIL // DONDE LA ARQUITECTURA SE ENCUENTRA CON EL CÓDIGO" />
+
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="min-w-0 lg:col-span-7">
+          <p class="text-xl leading-relaxed text-bone sm:text-2xl">
+            Soy <span class="text-jade-soft font-semibold">Andrés</span>, visualizador 3D y desarrollador. Me muevo entre dos mundos que casi nunca se hablan:{" "}
+            <span class="text-ember-soft font-semibold">la arquitectura</span> y <span class="text-jade-soft font-semibold">el código de bajo nivel</span>.
+          </p>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-fog sm:text-lg">
+            Paso de la planimetría 2D a renders fotorrealistas y recorridos VR, y al mismo tiempo construyo las herramientas que los
+            hacen posibles: motores gráficos en Rust, pipelines en tiempo real y experiencias web interactivas que se sienten tan
+            cuidadas como un buen render.
+          </p>
+        </div>
+
+        <div class="relative min-w-0 lg:col-span-5">
+          <img
+            src={asset("img/moss-patch.webp")}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            class="pointer-events-none absolute -top-3.5 right-4 z-0 w-24 select-none opacity-90 drop-shadow-[0_4px_10px_rgb(0_0_0/0.75)]"
+          />
+          <div class="plate rivets relative z-10 p-6 sm:p-7">
+            <p class="mb-4 font-mono text-[10px] tracking-[0.3em] text-steel-300">FICHA TÉCNICA</p>
+            <dl class="divide-y divide-steel-700">
+              {
+                profile.map(([k, v]) => (
+                  <div class="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <dt class="font-mono text-[10px] tracking-[0.25em] text-jade">{k}</dt>
+                    <dd class="text-sm font-medium text-bone sm:text-right">{v}</dd>
+                  </div>
+                ))
+              }
+              <div class="flex items-center justify-between gap-6 py-3">
+                <dt class="font-mono text-[10px] tracking-[0.25em] text-jade">ESTADO</dt>
+                <dd class="flex items-center gap-2 text-sm font-semibold text-lichen">
+                  <span class="h-2 w-2 rounded-full bg-lichen shadow-[0_0_8px_#b9e05a]"></span>
+                  Disponible para freelance
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
       </div>
+
+      <!-- Cinta de herramientas -->
+      <div class="relative mt-14 overflow-hidden border-y border-steel-700 py-5 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+        <div class="animate-marquee flex w-max gap-10">
+          {
+            [...tools, ...tools].map((t, i) => (
+              <span
+                class:list={[
+                  "font-display text-2xl font-extrabold tracking-[0.06em] whitespace-nowrap sm:text-3xl",
+                  i % 2 === 0 ? "text-transparent [-webkit-text-stroke:1px_rgb(174_246_227/0.45)]" : "text-steel-500",
+                ]}
+              >
+                {t}
+                <span class="ml-10 text-ember/70">✦</span>
+              </span>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SERVICIOS ======================= -->
+    <section id="servicios" class="reveal relative mx-auto max-w-7xl px-4 py-18 sm:px-6 lg:px-8">
+      <SectionHeading index="03" title="SERVICIOS" meta="SISTEMAS & CAPACIDADES // MÓDULOS DISPONIBLES" tone="ember" />
 
       <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         {
-          capabilities.map((cap) => (
-            <div class="hud-panel hud-clip group p-6 transition hover:border-cyan-400/50">
-              <span class="font-mono-tech text-xs text-cyan-400">{cap.code}</span>
-              <h3 class="font-display mt-2 text-base font-bold tracking-wider text-emerald-100 group-hover:text-cyan-200">
-                {cap.title}
-              </h3>
-              <p class="mt-3 text-sm leading-relaxed text-emerald-100/75">
-                {cap.desc}
-              </p>
-              <div class="mt-5 flex flex-wrap gap-2">
-                {cap.tags.map((t) => (
-                  <span class="font-mono-tech rounded border border-emerald-500/25 bg-emerald-950/60 px-2 py-0.5 text-[10px] text-emerald-300">
-                    {t}
+          services.map((s, i) => (
+            <article class:list={["group plate rivets flex flex-col p-7 transition duration-300 hover:-translate-y-1", toneBorder[s.tone]]}>
+              <div class="flex items-start justify-between">
+                <span class:list={["grid h-12 w-12 place-items-center rounded-[3px] border border-steel-700 bg-void/60", toneText[s.tone]]}>
+                  <svg viewBox="0 0 24 24" class="h-6 w-6 fill-none stroke-current stroke-[1.6]" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                    <path d={s.icon} />
+                  </svg>
+                </span>
+                <span class="font-display text-4xl font-black text-transparent [-webkit-text-stroke:1px_rgb(143_161_155/0.35)]">
+                  0{i + 1}
+                </span>
+              </div>
+              <span class:list={["mt-6 font-mono text-[10px] tracking-[0.3em]", toneText[s.tone]]}>{s.code}</span>
+              <h3 class="font-display mt-2 text-base font-bold tracking-[0.05em] text-bone uppercase sm:text-lg">{s.title}</h3>
+              <p class="mt-3 flex-1 text-[15px] leading-relaxed text-fog">{s.desc}</p>
+              <div class="mt-6 flex flex-wrap gap-1.5 border-t border-steel-700 pt-5">
+                {s.tags.map((tag) => (
+                  <span class="rounded-[3px] border border-steel-700 bg-void/50 px-2 py-0.5 font-mono text-[10px] tracking-wider text-bone/75">
+                    {tag}
                   </span>
                 ))}
               </div>
-            </div>
+            </article>
           ))
         }
       </div>
     </section>
 
-    <!-- ================= CONTACTO ================= -->
-    <footer id="contacto" class="mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 lg:px-8">
-      <div class="hud-panel hud-clip flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <span class="font-mono-tech text-xs tracking-widest text-amber-300">
-            TERMINAL DE ENLACE // DISPONIBLE PARA FREELANCE
-          </span>
-          <h2 class="font-display mt-1 text-xl font-bold tracking-wider text-emerald-50 sm:text-2xl">
-            ¿CONSTRUIMOS ALGO JUNTOS?
-          </h2>
-          <p class="mt-1 text-sm text-emerald-200/75">
-            Visualización 3D, recorridos VR, desarrollo web creativo o consultoría técnica.
-          </p>
-        </div>
+    <!-- ======================= CONTACTO ======================= -->
+    <section id="contacto" class="reveal relative mx-auto max-w-7xl px-4 pt-14 pb-10 sm:px-6 lg:px-8">
+      <div class="relative">
+        <img
+          src={asset("img/moss-drape.webp")}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          class="pointer-events-none absolute -top-4 right-6 z-20 w-52 select-none opacity-95 drop-shadow-[0_6px_14px_rgb(0_0_0/0.8)] sm:-top-5 sm:w-68"
+        />
+        <div class="plate plate-lg overflow-hidden">
+          <div aria-hidden="true" class="tech-grid absolute inset-0 -z-0 [mask-image:radial-gradient(ellipse_at_80%_50%,black,transparent_70%)]"></div>
+          <div aria-hidden="true" class="absolute -right-20 -bottom-24 h-80 w-80 rounded-full bg-ember/12 blur-3xl"></div>
 
-        <div class="flex flex-wrap gap-3">
-          <a
-            href="mailto:tu-correo@ejemplo.com"
-            class="hud-clip-sm font-mono-tech border border-cyan-400/60 bg-cyan-500/20 px-5 py-2.5 text-xs font-semibold tracking-widest text-cyan-100 transition hover:bg-cyan-500/35"
-          >
-            ENVIAR CORREO
-          </a>
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noreferrer"
-            class="hud-clip-sm font-mono-tech border border-emerald-500/40 bg-emerald-950/60 px-5 py-2.5 text-xs font-semibold tracking-widest text-emerald-200 transition hover:border-emerald-300"
-          >
-            GITHUB
-          </a>
+          <div class="relative grid grid-cols-1 items-center gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
+            <div class="min-w-0 lg:col-span-7">
+              <span class="font-mono text-xs tracking-[0.3em] text-ember">// 04 · TERMINAL DE ENLACE</span>
+              <h2 class="font-display mt-3 text-2xl leading-tight font-extrabold tracking-[0.04em] text-bone sm:text-4xl">
+                ¿Construimos algo{" "}
+                <span class="bg-gradient-to-r from-jade-soft via-lichen to-ember-soft bg-clip-text text-transparent">
+                  juntos
+                </span>?
+              </h2>
+              <p class="mt-4 max-w-lg text-base leading-relaxed text-fog sm:text-lg">
+                Visualización 3D, recorridos VR, desarrollo web creativo o consultoría técnica. Cuéntame tu idea y la hacemos crecer.
+              </p>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-3.5 lg:col-span-5 lg:items-end">
+              <a href="mailto:tu-correo@ejemplo.com" class="plate plate-sm plate-ember group w-full p-px shadow-[0_0_28px_rgb(242_169_59/0.22)] transition hover:shadow-[0_0_42px_rgb(242_169_59/0.42)] sm:w-auto">
+                <span class="cta-inner-ember plate plate-sm flex items-center justify-between gap-6 bg-none px-6 py-3.5 font-mono text-sm font-semibold tracking-[0.18em] text-ember-soft">
+                  <span class="flex items-center gap-3">
+                    <svg viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current stroke-2" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7" stroke-linejoin="round"></path></svg>
+                    ENVIAR CORREO
+                  </span>
+                  <span class="transition group-hover:translate-x-1">→</span>
+                </span>
+              </a>
+              <a
+                href="https://github.com/Andres9603"
+                target="_blank"
+                rel="noreferrer"
+                class="plate plate-sm flex w-full items-center justify-between gap-6 px-6 py-3.5 font-mono text-sm font-semibold tracking-[0.18em] text-bone/85 transition hover:text-jade-soft sm:w-auto"
+              >
+                <span class="flex items-center gap-3">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"></path></svg>
+                  GITHUB
+                </span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </footer>
+
+      <footer class="mt-14 flex flex-col items-center justify-between gap-3 border-t border-steel-700 pt-6 font-mono text-[11px] tracking-[0.2em] text-steel-300 sm:flex-row">
+        <span>© {new Date().getFullYear()} ANDRÉS · 3D &amp; DEV</span>
+        <span>MEDELLÍN, CO · HECHO CON ASTRO</span>
+      </footer>
+    </section>
   </main>
 </Layout>
+
+<style>
+  .cta-inner::before {
+    background: linear-gradient(180deg, rgb(79 224 192 / 0.22), rgb(6 22 19 / 0.96));
+  }
+  .cta-inner-ember::before {
+    background: linear-gradient(180deg, rgb(242 169 59 / 0.2), rgb(20 14 6 / 0.96));
+  }
+</style>

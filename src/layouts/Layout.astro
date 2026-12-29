@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { asset } from "../lib/asset";
 
 interface Props {
   title?: string;
@@ -13,20 +14,45 @@ const {
 ---
 
 <!doctype html>
-<html lang="es">
+<html
+  lang="es"
+  style={`--bg-jungle: url("${asset("img/bg-jungle.webp")}"); --moss-metal: url("${asset("img/moss-metal.webp")}");`}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#050b0a" />
+    <link rel="icon" type="image/svg+xml" href={asset("favicon.svg")} />
     <title>{title}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@600;700;800;900&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href={asset("img/hero-core.webp")} />
   </head>
-  <body class="scanlines relative selection:bg-emerald-500/30 selection:text-cyan-200">
+  <body class="relative">
+    <!-- Atmósfera: escena biomecánica + viñeta -->
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
     <slot />
+
+    <script>
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add("is-visible");
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.08 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>

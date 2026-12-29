@@ -1,3 +1,5 @@
+import { asset } from "../lib/asset";
+
 export interface DevProject {
   id: string;
   title: string;
@@ -7,6 +9,9 @@ export interface DevProject {
   metrics: { label: string; value: string; percent: number }[];
   architecture: string[];
   repoUrl: string;
+  file: string;
+  lang: string;
+  tree: string[];
 }
 
 export interface VisualProject {
@@ -19,6 +24,8 @@ export interface VisualProject {
   renderTime: string;
   description: string;
   accent: string;
+  image: string;
+  wireImage?: string;
 }
 
 export const DEV_PROJECTS: DevProject[] = [
@@ -51,6 +58,9 @@ pub fn render_pass(&mut self, encoder: &mut CommandEncoder) {
       "Target nativo (Windows/Vulkan) + WASM (WebGPU)",
     ],
     repoUrl: "#contacto",
+    file: "render_pass.rs",
+    lang: "Rust",
+    tree: ["src/", "  main.rs", "  renderer/", "    render_pass.rs", "    pipeline.rs", "  shaders/", "    pbr.wgsl", "Cargo.toml"],
   },
   {
     id: "vr-walkthrough-web",
@@ -80,6 +90,9 @@ export function teleportToNode(rig: Group, node: TourNode) {
       "Despliegue estático optimizado en CDN",
     ],
     repoUrl: "#contacto",
+    file: "teleport.ts",
+    lang: "TypeScript",
+    tree: ["src/", "  xr/", "    session.ts", "    teleport.ts", "  tour/", "    nodes.json", "  App.tsx", "package.json"],
   },
   {
     id: "brand-express-app",
@@ -108,6 +121,9 @@ export async function syncWorkspace(projectId: string) {
       "Animaciones aceleradas por GPU (transform / opacity)",
     ],
     repoUrl: "#contacto",
+    file: "workspace.ts",
+    lang: "TypeScript",
+    tree: ["src/", "  pages/", "    index.astro", "  lib/", "    workspace.ts", "    supabase.ts", "  components/", "astro.config.mjs"],
   },
 ];
 
@@ -122,7 +138,9 @@ export const VISUAL_PROJECTS: VisualProject[] = [
     renderTime: "1m 42s (RTX Raytracing)",
     description:
       "Escena de arquitectura brutalista invadida por vegetación orgánica con iluminación volumétrica en tiempo real y exportación optimizada para recorridos inmersivos.",
-    accent: "#4ade80",
+    accent: "#b9e05a",
+    image: asset("img/vis-ruins-render.webp"),
+    wireImage: asset("img/vis-ruins-wire.webp"),
   },
   {
     id: "interior-archviz",
@@ -134,7 +152,9 @@ export const VISUAL_PROJECTS: VisualProject[] = [
     renderTime: "Tiempo real + Postpro Affinity",
     description:
       "Desarrollo integral desde planos técnicos 2D hasta modelado detallado, materiales físicamente correctos y recorrido virtual para aprobación de clientes.",
-    accent: "#00f0ff",
+    accent: "#4fe0c0",
+    image: asset("img/vis-interior-render.webp"),
+    wireImage: asset("img/vis-interior-wire.webp"),
   },
   {
     id: "cyber-branding-3d",
@@ -146,6 +166,8 @@ export const VISUAL_PROJECTS: VisualProject[] = [
     renderTime: "Cycles + Compositing",
     description:
       "Diseño de marcas con piezas tridimensionales, shaders metálicos/orgánicos, piezas publicitarias y videos promocionales integrados con entornos 3D.",
-    accent: "#ff9d2e",
+    accent: "#f2a93b",
+    image: asset("img/vis-brand-render.webp"),
+    wireImage: asset("img/vis-brand-wire.webp"),
   },
 ];

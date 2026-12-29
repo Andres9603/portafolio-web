@@ -1,271 +1,125 @@
 import { useEffect, useRef, useState } from "react";
-
-type ViewMode = "render" | "wireframe";
+import { asset } from "../lib/asset";
 
 /**
- * Núcleo 3D interactivo temporal en Canvas 2D.
- * Cuando tu motor de Rust (wgpu + WASM) esté listo, solo reemplazas el cuerpo de este componente
- * por el montaje del <canvas> de Rust sin tocar el resto del Home.
+ * Pieza escultórica del Hero: núcleo biomecánico flotante con iluminación dual
+ * (ámbar en la lente + bioluminiscencia jade al costado), parallax 3D e impulso interactivo.
+ * Cuando tu motor en Rust (wgpu + WASM) esté listo, puedes montar su <canvas> dentro de `.core-stage`.
  */
 export default function CyberCoreHero() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [mode, setMode] = useState<ViewMode>("render");
-  const [pulseCount, setPulseCount] = useState(0);
-
-  const dragRef = useRef({
-    dragging: false,
-    lastX: 0,
-    lastY: 0,
-    rotX: 0.35,
-    rotY: 0.4,
-    pulse: 0,
-  });
+  const artRef = useRef<HTMLImageElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
+  const [pulsing, setPulsing] = useState(false);
 
   useEffect(() => {
-    dragRef.current.pulse = 1;
-  }, [pulseCount]);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let raf = 0;
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId = 0;
-
-    // Vértices de un cubo biselado / octaedro técnico
-    const cubeVerts = [
-      [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-      [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
-    ];
-    const cubeEdges = [
-      [0, 1], [1, 2], [2, 3], [3, 0],
-      [4, 5], [5, 6], [6, 7], [7, 4],
-      [0, 4], [1, 5], [2, 6], [3, 7],
-    ];
-
-    const project = (x: number, y: number, z: number, size: number, cx: number, cy: number) => {
-      const { rotX, rotY } = dragRef.current;
-      // Rotación Y
-      const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
-      const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
-      // Rotación X
-      const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
-      const z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX);
-
-      const perspective = 3.2 / (3.2 - z2 * 0.65);
-      return {
-        x: cx + x1 * size * perspective,
-        y: cy + y2 * size * perspective,
-        scale: perspective,
-        depth: z2,
-      };
+    const onMove = (e: PointerEvent) => {
+      target.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
 
-    const render = (time: number) => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+    const tick = () => {
+      cur.x += (target.x - cur.x) * 0.06;
+      cur.y += (target.y - cur.y) * 0.06;
+      if (artRef.current) {
+        artRef.current.style.transform = `perspective(950px) rotateY(${cur.x * 8}deg) rotateX(${-cur.y * 6}deg) translate3d(${cur.x * 12}px, ${cur.y * 9}px, 0)`;
       }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const w = rect.width;
-      const h = rect.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const baseSize = Math.min(w, h) * 0.24;
-
-      if (!dragRef.current.dragging) {
-        dragRef.current.rotY += 0.0055;
-        dragRef.current.rotX = 0.32 + Math.sin(time * 0.0012) * 0.12;
+      if (hudRef.current) {
+        hudRef.current.style.transform = `translate3d(${cur.x * -8}px, ${cur.y * -6}px, 0)`;
       }
-      dragRef.current.pulse = Math.max(0, dragRef.current.pulse - 0.018);
-      const pulse = dragRef.current.pulse;
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Halo energético trasero
-      const glow = ctx.createRadialGradient(cx, cy, 12, cx, cy, baseSize * 1.9);
-      if (mode === "render") {
-        glow.addColorStop(0, `rgba(255, 157, 46, ${0.42 + pulse * 0.35})`);
-        glow.addColorStop(0.45, "rgba(0, 240, 255, 0.16)");
-        glow.addColorStop(0.75, "rgba(74, 222, 128, 0.09)");
-        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      } else {
-        glow.addColorStop(0, "rgba(0, 240, 255, 0.28)");
-        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      }
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, baseSize * 1.9, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Onda de pulso activa
-      if (pulse > 0.01) {
-        ctx.strokeStyle = `rgba(0, 240, 255, ${pulse})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, baseSize * (1 + (1 - pulse) * 1.25), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Anillos orbitales de tecnología + enredaderas
-      for (let ring = 0; ring < 2; ring++) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(time * (ring === 0 ? 0.0005 : -0.0007) + ring);
-        ctx.strokeStyle =
-          mode === "wireframe"
-            ? "rgba(0, 240, 255, 0.55)"
-            : ring === 0
-              ? "rgba(74, 222, 128, 0.55)"
-              : "rgba(0, 240, 255, 0.45)";
-        ctx.lineWidth = ring === 0 ? 2 : 1.2;
-        ctx.setLineDash(ring === 0 ? [18, 10] : [4, 8]);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, baseSize * (1.35 + ring * 0.22), baseSize * (0.62 + ring * 0.14), 0.3, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Proyección de la carcasa cúbica 3D
-      const projected = cubeVerts.map(([x, y, z]) => project(x, y, z, baseSize, cx, cy));
-
-      // Núcleo emisivo central
-      const coreR = baseSize * (0.52 + Math.sin(time * 0.004) * 0.03 + pulse * 0.12);
-      if (mode === "render") {
-        const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
-        coreGrad.addColorStop(0, "#fff7ed");
-        coreGrad.addColorStop(0.35, "#ff9d2e");
-        coreGrad.addColorStop(0.75, "#0e7490");
-        coreGrad.addColorStop(1, "rgba(10, 25, 22, 0.9)");
-        ctx.fillStyle = coreGrad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Aristas de la estructura 3D
-      ctx.lineWidth = mode === "wireframe" ? 1.5 : 2.4;
-      for (const [a, b] of cubeEdges) {
-        const p1 = projected[a];
-        const p2 = projected[b];
-        ctx.strokeStyle =
-          mode === "wireframe"
-            ? "rgba(0, 240, 255, 0.85)"
-            : p1.depth + p2.depth > 0
-              ? "rgba(74, 222, 128, 0.85)"
-              : "rgba(0, 240, 255, 0.42)";
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-      }
-
-      // Vértices / Nodos de musgo y sensores
-      projected.forEach((p, idx) => {
-        ctx.fillStyle =
-          mode === "wireframe"
-            ? "#00f0ff"
-            : idx % 2 === 0
-              ? "#4ade80"
-              : "#ff9d2e";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, mode === "wireframe" ? 3 : 4.2 * p.scale, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Anillo focal interior estilo lente cibernético
-      ctx.strokeStyle = mode === "wireframe" ? "#00f0ff" : "rgba(255, 247, 237, 0.85)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR * 0.65, 0, Math.PI * 2);
-      ctx.stroke();
-
-      animId = requestAnimationFrame(render);
+      raf = requestAnimationFrame(tick);
     };
 
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [mode]);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    dragRef.current.dragging = true;
-    dragRef.current.lastX = e.clientX;
-    dragRef.current.lastY = e.clientY;
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragRef.current.dragging) return;
-    const dx = e.clientX - dragRef.current.lastX;
-    const dy = e.clientY - dragRef.current.lastY;
-    dragRef.current.rotY += dx * 0.01;
-    dragRef.current.rotX += dy * 0.01;
-    dragRef.current.lastX = e.clientX;
-    dragRef.current.lastY = e.clientY;
-  };
-
-  const handlePointerUp = () => {
-    dragRef.current.dragging = false;
+  const triggerPulse = () => {
+    setPulsing(false);
+    requestAnimationFrame(() => setPulsing(true));
   };
 
   return (
-    <div className="relative flex flex-col items-center">
-      {/* Slot del viewport 3D */}
-      <div className="relative h-[300px] w-full max-w-[380px] sm:h-[360px]">
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
+    <div
+      onClick={triggerPulse}
+      role="img"
+      aria-label="Núcleo biomecánico interactivo"
+      className="core-stage group relative mx-auto aspect-square w-full max-w-[340px] cursor-pointer select-none sm:max-w-[440px] lg:max-w-[500px]"
+    >
+      {/* Resplandor bioluminiscente dual: lente ámbar (izq) + musgo cian-jade (der) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[6%] rounded-full blur-3xl transition-opacity duration-500 group-hover:opacity-100"
+        style={{
+          opacity: 0.9,
+          background:
+            "radial-gradient(circle at 34% 52%, rgb(242 169 59 / 0.52), transparent 48%), radial-gradient(circle at 78% 44%, rgb(79 224 192 / 0.34), transparent 46%), radial-gradient(circle at 55% 78%, rgb(185 224 90 / 0.18), transparent 45%)",
+        }}
+      />
+
+      {/* Onda expansiva al hacer clic */}
+      {pulsing && (
+        <span
+          aria-hidden="true"
+          onAnimationEnd={() => setPulsing(false)}
+          className="pointer-events-none absolute inset-[16%] animate-ping rounded-full border-2 border-jade/70 shadow-[0_0_30px_#4fe0c0]"
         />
+      )}
 
-        {/* Etiqueta técnica superior */}
-        <div className="font-mono-tech pointer-events-none absolute top-2 right-2 rounded border border-cyan-400/30 bg-[#050a08]/75 px-2.5 py-1 text-[10px] tracking-widest text-cyan-300">
-          {mode === "render" ? "CORE // PBR PREVIEW" : "MESH // WIREFRAME"}
-        </div>
-
-        <div className="font-mono-tech pointer-events-none absolute bottom-2 left-2 text-[10px] text-emerald-300/70">
-          ARRASTRA PARA ORBITAR • SLOT RUST/WGPU READY
-        </div>
+      {/* Arcos HUD sutiles detrás de la escultura */}
+      <div ref={hudRef} aria-hidden="true" className="pointer-events-none absolute inset-[4%] opacity-75">
+        <svg viewBox="0 0 400 400" className="animate-spin-slow h-full w-full">
+          <circle
+            cx="200"
+            cy="200"
+            r="188"
+            fill="none"
+            stroke="rgb(79 224 192 / 0.16)"
+            strokeWidth="1"
+            strokeDasharray="6 14"
+          />
+          <path
+            d="M 345 80 A 188 188 0 0 1 384 238"
+            fill="none"
+            stroke="rgb(79 224 192 / 0.65)"
+            strokeWidth="2"
+          />
+          <path
+            d="M 54 318 A 188 188 0 0 1 22 145"
+            fill="none"
+            stroke="rgb(242 169 59 / 0.55)"
+            strokeWidth="1.8"
+          />
+        </svg>
       </div>
 
-      {/* Controles HUD del núcleo */}
-      <div className="mt-3 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setMode("render")}
-          className={`hud-clip-sm font-mono-tech border px-3 py-1 text-xs transition ${
-            mode === "render"
-              ? "border-amber-400/70 bg-amber-500/20 text-amber-200"
-              : "border-emerald-500/30 bg-emerald-950/40 text-emerald-200/70 hover:border-amber-400/40"
-          }`}
-        >
-          RENDER
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("wireframe")}
-          className={`hud-clip-sm font-mono-tech border px-3 py-1 text-xs transition ${
-            mode === "wireframe"
-              ? "border-cyan-400/70 bg-cyan-500/20 text-cyan-200"
-              : "border-emerald-500/30 bg-emerald-950/40 text-emerald-200/70 hover:border-cyan-400/40"
-          }`}
-        >
-          WIREFRAME
-        </button>
-        <button
-          type="button"
-          onClick={() => setPulseCount((c) => c + 1)}
-          className="hud-clip-sm font-mono-tech border border-emerald-400/50 bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200 transition hover:bg-emerald-500/30"
-        >
-          ⚡ PULSE
-        </button>
+      {/* Partículas luminosas alrededor del núcleo */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <span className="absolute top-[16%] left-[14%] h-2 w-2 rounded-full bg-lichen shadow-[0_0_10px_#b9e05a]" />
+        <span className="absolute top-[28%] right-[9%] h-2.5 w-2.5 rounded-full bg-jade shadow-[0_0_12px_#4fe0c0]" />
+        <span className="absolute bottom-[22%] left-[18%] h-2 w-2 rounded-full bg-ember shadow-[0_0_12px_#f2a93b]" />
+        <span className="absolute right-[16%] bottom-[18%] h-1.5 w-1.5 rounded-full bg-ember-soft shadow-[0_0_10px_#ffd796]" />
+      </div>
+
+      {/* Escultura principal grande y dominante */}
+      <div className="animate-float absolute -inset-[2%] sm:inset-0">
+        <img
+          ref={artRef}
+          src={asset("img/hero-core.webp")}
+          alt="Núcleo mecánico esférico cubierto de musgo y enredaderas con una lente ámbar luminosa"
+          width={758}
+          height={921}
+          fetchPriority="high"
+          className="h-full w-full object-contain drop-shadow-[0_32px_45px_rgb(0_0_0/0.85)] will-change-transform"
+        />
       </div>
     </div>
   );
